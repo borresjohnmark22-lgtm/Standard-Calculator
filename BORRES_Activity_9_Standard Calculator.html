@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Standard Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a1a2e;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(76,0,130,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(0,100,180,0.12) 0%, transparent 50%);
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .calc-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .calc-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  .calculator {
+    width: 320px;
+    background: linear-gradient(145deg, #252535, #1e1e2e);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+      0 30px 60px rgba(0,0,0,0.5),
+      0 1px 0 rgba(255,255,255,0.06) inset,
+      0 -1px 0 rgba(0,0,0,0.3) inset;
+    overflow: hidden;
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 8px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .titlebar-name {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+
+  .titlebar-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .titlebar-controls span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .tc-close { background: #ff5f57; }
+  .tc-min { background: #febc2e; }
+  .tc-max { background: #28c840; }
+
+  .display {
+    padding: 18px 20px 12px;
+    text-align: right;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: rgba(0,0,0,0.2);
+  }
+
+  .display-expr {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    min-height: 20px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .display-value {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 42px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: font-size 0.1s ease;
+  }
+
+  .display-value.shrink { font-size: 28px; }
+  .display-value.tiny { font-size: 18px; }
+
+  .keypad {
+    padding: 12px 14px 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .btn {
+    height: 58px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.08s ease;
+    position: relative;
+    outline: none;
+    letter-spacing: 0.3px;
+  }
+
+  .btn:active { transform: scale(0.94); }
+
+  .btn-num {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .btn-num:hover {
+    background: rgba(255,255,255,0.13);
+  }
+
+  .btn-op {
+    background: rgba(0, 120, 215, 0.18);
+    color: #60b8ff;
+    border: 1px solid rgba(0,120,215,0.25);
+    font-size: 20px;
+  }
+
+  .btn-op:hover {
+    background: rgba(0, 120, 215, 0.3);
+    border-color: rgba(0,120,215,0.5);
+  }
+
+  .btn-eq {
+    background: linear-gradient(135deg, #0078d7, #005a9e);
+    color: #fff;
+    border: 1px solid #0078d7;
+    font-size: 22px;
+  }
+
+  .btn-eq:hover {
+    background: linear-gradient(135deg, #1084e3, #006bb4);
+    box-shadow: 0 4px 16px rgba(0,120,215,0.4);
+  }
+
+  .btn-clear {
+    background: rgba(255, 80, 80, 0.15);
+    color: #ff8080;
+    border: 1px solid rgba(255,80,80,0.2);
+    grid-column: span 4;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    height: 44px;
+  }
+
+  .btn-clear:hover {
+    background: rgba(255,80,80,0.25);
+    border-color: rgba(255,80,80,0.4);
+  }
+
+  .btn-ab {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .btn-a {
+    background: linear-gradient(135deg, rgba(100,200,150,0.18), rgba(50,180,120,0.12));
+    color: #6dcea0;
+    border: 1px solid rgba(100,200,150,0.25);
+  }
+
+  .btn-a:hover {
+    background: linear-gradient(135deg, rgba(100,200,150,0.3), rgba(50,180,120,0.22));
+    box-shadow: 0 4px 16px rgba(100,200,150,0.2);
+  }
+
+  .btn-b {
+    background: linear-gradient(135deg, rgba(255,180,50,0.18), rgba(220,150,20,0.12));
+    color: #ffc14d;
+    border: 1px solid rgba(255,180,50,0.25);
+  }
+
+  .btn-b:hover {
+    background: linear-gradient(135deg, rgba(255,180,50,0.3), rgba(220,150,20,0.22));
+    box-shadow: 0 4px 16px rgba(255,180,50,0.2);
+  }
+
+  .hint-text {
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    text-align: center;
+    padding: 0 14px 12px;
+    letter-spacing: 0.3px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    width: 310px;
+    background: #252535;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    overflow: hidden;
+    transform: scale(0.9) translateY(10px);
+    transition: transform 0.2s ease;
+  }
+
+  .modal-overlay.active .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .modal-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .modal-icon.dev { background: rgba(100,200,150,0.2); color: #6dcea0; }
+  .modal-icon.app { background: rgba(255,180,50,0.2); color: #ffc14d; }
+
+  .modal-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.3px;
+  }
+
+  .modal-subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 2px;
+  }
+
+  .modal-body {
+    padding: 18px 20px;
+  }
+
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    width: 80px;
+    flex-shrink: 0;
+    padding-top: 1px;
+    letter-spacing: 0.3px;
+  }
+
+  .info-value {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.5;
+  }
+
+  .modal-close {
+    display: block;
+    width: calc(100% - 40px);
+    margin: 0 20px 16px;
+    padding: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Segoe UI', sans-serif;
+    letter-spacing: 0.5px;
+    transition: all 0.1s ease;
+  }
+
+  .modal-close:hover {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.9);
+  }
+</style>
+</head>
+<body>
+
+<div class="calc-wrapper">
+  <div class="calc-title">Standard Calculator</div>
+  <div class="calculator">
+    <div class="titlebar">
+      <span class="titlebar-name">Calculator</span>
+      <div class="titlebar-controls">
+        <span class="tc-min"></span>
+        <span class="tc-max"></span>
+        <span class="tc-close"></span>
+      </div>
+    </div>
+
+    <div class="display">
+      <div class="display-expr" id="expr"></div>
+      <div class="display-value" id="display">0</div>
+    </div>
+
+    <div class="keypad">
+      <button class="btn btn-num" onclick="input('7')">7</button>
+      <button class="btn btn-num" onclick="input('8')">8</button>
+      <button class="btn btn-num" onclick="input('9')">9</button>
+      <button class="btn btn-op" onclick="setOp('+')">+</button>
+
+      <button class="btn btn-num" onclick="input('4')">4</button>
+      <button class="btn btn-num" onclick="input('5')">5</button>
+      <button class="btn btn-num" onclick="input('6')">6</button>
+      <button class="btn btn-op" onclick="setOp('-')">−</button>
+
+      <button class="btn btn-num" onclick="input('1')">1</button>
+      <button class="btn btn-num" onclick="input('2')">2</button>
+      <button class="btn btn-num" onclick="input('3')">3</button>
+      <button class="btn btn-op" onclick="setOp('*')">×</button>
+
+      <button class="btn btn-ab btn-a" onclick="openModal('dev')">A</button>
+      <button class="btn btn-ab btn-b" onclick="openModal('app')">B</button>
+      <button class="btn btn-op" onclick="setOp('/')">÷</button>
+      <button class="btn btn-eq" onclick="calculate()">=</button>
+
+      <button class="btn btn-clear" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="hint-text">A — Developer &nbsp;·&nbsp; B — About App</div>
+  </div>
+</div>
+
+<!-- Developer Modal -->
+<div class="modal-overlay" id="modal-dev">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon dev">A</div>
+      <div>
+        <div class="modal-title">Developer Info</div>
+        <div class="modal-subtitle">About the creator</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="info-row">
+        <span class="info-label">Name</span>
+        <span class="info-value">John Mark M. Borres</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Course</span>
+        <span class="info-value">CCC102 — IT 1</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">GitHub</span>
+        <span class="info-value">borresjohnmark22</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Project</span>
+        <span class="info-value">Standard Calculator with A &amp; B extensions</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Purpose</span>
+        <span class="info-value">Course activity demonstrating HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeModal('dev')">Close</button>
+  </div>
+</div>
+
+<!-- App Info Modal -->
+<div class="modal-overlay" id="modal-app">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon app">B</div>
+      <div>
+        <div class="modal-title">About This App</div>
+        <div class="modal-subtitle">Application information</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="info-row">
+        <span class="info-label">App Name</span>
+        <span class="info-value">Standard Calculator</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Version</span>
+        <span class="info-value">1.0.0</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Description</span>
+        <span class="info-value">A Windows-style calculator built with pure HTML, CSS, and JavaScript</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Operations</span>
+        <span class="info-value">Addition, Subtraction, Multiplication, Division</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Special</span>
+        <span class="info-value">A button — Developer info<br>B button — App info</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Built</span>
+        <span class="info-value">2025 · Activity 9</span>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeModal('app')">Close</button>
+  </div>
+</div>
+
+<script>
+  let current = '0';
+  let prev = null;
+  let op = null;
+  let fresh = false;
+
+  const display = document.getElementById('display');
+  const expr = document.getElementById('expr');
+
+  function updateDisplay(val) {
+    display.textContent = val;
+    const len = String(val).length;
+    display.className = 'display-value' + (len > 14 ? ' tiny' : len > 9 ? ' shrink' : '');
+  }
+
+  function input(d) {
+    if (fresh) { current = d; fresh = false; }
+    else current = current === '0' ? d : current + d;
+    updateDisplay(current);
+  }
+
+  function setOp(o) {
+    if (op && !fresh) {
+      prev = String(eval(prev + op + current));
+    } else {
+      prev = current;
+    }
+    op = o;
+    fresh = true;
+    const sym = {'+':'+', '-':'−', '*':'×', '/':'÷'}[o];
+    expr.textContent = prev + ' ' + sym;
+    updateDisplay(prev);
+  }
+
+  function calculate() {
+    if (!op || !prev) return;
+    const a = parseFloat(prev), b = parseFloat(current);
+    let res;
+    if (op === '+') res = a + b;
+    else if (op === '-') res = a - b;
+    else if (op === '*') res = a * b;
+    else if (op === '/') res = b === 0 ? 'Error' : a / b;
+    const sym = {'+':'+', '-':'−', '*':'×', '/':'÷'}[op];
+    expr.textContent = prev + ' ' + sym + ' ' + current + ' =';
+    current = String(Number.isInteger(res) ? res : parseFloat(res.toFixed(10)));
+    updateDisplay(current);
+    op = null;
+    prev = null;
+    fresh = true;
+  }
+
+  function clearAll() {
+    current = '0'; prev = null; op = null; fresh = false;
+    expr.textContent = '';
+    updateDisplay('0');
+  }
+
+  function openModal(type) {
+    document.getElementById('modal-' + type).classList.add('active');
+  }
+
+  function closeModal(type) {
+    document.getElementById('modal-' + type).classList.remove('active');
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+  });
+
+  document.addEventListener('keydown', e => {
+    if ('0123456789'.includes(e.key)) input(e.key);
+    else if (e.key === '+') setOp('+');
+    else if (e.key === '-') setOp('-');
+    else if (e.key === '*') setOp('*');
+    else if (e.key === '/') { e.preventDefault(); setOp('/'); }
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Escape' || e.key === 'Delete') clearAll();
+    else if (e.key.toLowerCase() === 'a') openModal('dev');
+    else if (e.key.toLowerCase() === 'b') openModal('app');
+  });
+</script>
+</body>
+</html>
